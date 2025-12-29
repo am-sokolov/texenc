@@ -1,0 +1,21 @@
+# Go build artifacts
+*.exe
+*.dll
+*.so
+*.dylib
+*.test
+*.out
+
+# Go workspace files
+go.work
+go.work.sum
+
+# Output/temporary dirs
+bin/
+dist/
+
+# Editors/OS
+.idea/
+.vscode/
+.DS_Store
+
