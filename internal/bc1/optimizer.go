@@ -4,16 +4,26 @@ import (
 	"math"
 )
 
+// Quality controls the endpoint search effort.
 type Quality uint8
 
 const (
+	// QualitySuperFast is the fastest/lowest-quality preset.
 	QualitySuperFast Quality = iota
+	// QualityFast is a fast preset.
 	QualityFast
+	// QualityNormal is a balanced preset.
 	QualityNormal
+	// QualityBetter spends more time searching endpoints.
 	QualityBetter
+	// QualityUber is the slowest/highest-quality preset.
 	QualityUber
 )
 
+// Params describes a single BC1/DXT1 optimization problem.
+//
+// The Optimizer uses these parameters to select endpoints and per-texel
+// selectors for a 4×4 block.
 type Params struct {
 	BlockIndex uint32
 	Pixels     []ColorQuad
@@ -31,6 +41,7 @@ type Params struct {
 	ColorWeights            [3]int
 }
 
+// Results contains the chosen endpoints and selectors for a block.
 type Results struct {
 	Error     uint64
 	LowColor  uint16
@@ -117,6 +128,11 @@ type Optimizer struct {
 	numPrevResults uint32
 }
 
+// Compute runs the optimization and returns the best found Results.
+//
+// The second return value is false if the inputs are invalid.
+//
+// Optimizer is stateful and not safe for concurrent use.
 func (o *Optimizer) Compute(p Params) (Results, bool) {
 	if len(p.Pixels) == 0 {
 		return Results{}, false

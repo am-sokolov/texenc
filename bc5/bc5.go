@@ -19,6 +19,8 @@ const (
 	FormatYX
 )
 
+// AlphaQuality controls the endpoint search strategy used for each BC4 channel
+// inside a BC5 block.
 type AlphaQuality uint8
 
 const (
@@ -32,6 +34,10 @@ const (
 	AlphaQualityUber
 )
 
+// Options controls BC5 encoding.
+//
+// UseBothBlockTypes controls whether the encoder tries both BC4 alpha block
+// layouts per channel (slower, potentially better quality).
 type Options struct {
 	Format            Format
 	AlphaQuality      AlphaQuality
@@ -40,6 +46,8 @@ type Options struct {
 
 const maxInt = int(^uint(0) >> 1)
 
+// EncodedSize returns the exact number of bytes produced by Encode for the
+// given dimensions, or 0 if the inputs are invalid or would overflow.
 func EncodedSize(width, height int) int {
 	if width <= 0 || height <= 0 {
 		return 0
@@ -51,6 +59,15 @@ func EncodedSize(width, height int) int {
 	return need
 }
 
+// Encode compresses an RGBA8 image into BC5 blocks.
+//
+// The source pixels must be in RGBA order with 4 bytes per pixel and row-major
+// layout. The returned slice contains 16-byte BC5 blocks in row-major order.
+//
+// Only the R and G channels are encoded. B and A are ignored.
+//
+// If dst has enough capacity, it will be reused; otherwise a new slice is
+// allocated. On error, the returned slice is nil.
 func Encode(dst []byte, rgba []byte, width, height, stride int, opts Options) ([]byte, error) {
 	if width <= 0 || height <= 0 {
 		return nil, errors.New("bc5: width/height must be > 0")

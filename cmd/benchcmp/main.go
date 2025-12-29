@@ -1,3 +1,7 @@
+// Command benchcmp benchmarks BC3/BC5 encode + decode throughput.
+//
+// It is used by bench/run.sh to compare this module's Go implementation against
+// an upstream C++ reference implementation.
 package main
 
 import (

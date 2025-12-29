@@ -4,19 +4,27 @@ import (
 	"errors"
 )
 
+// Quality controls the encoder's search effort.
 type Quality uint8
 
 const (
+	// QualityLow is the fastest/lowest-quality preset.
 	QualityLow Quality = iota
+	// QualityMedium is a balanced preset.
 	QualityMedium
+	// QualityHigh is the slowest/highest-quality preset.
 	QualityHigh
 )
 
+// Options controls ETC1 encoding.
 type Options struct {
 	Quality Quality
-	Dither  bool
+	// Dither enables Floyd–Steinberg dithering during 5:5:5 quantization.
+	Dither bool
 }
 
+// EncodedSize returns the exact number of bytes produced by Encode for the
+// given dimensions, or 0 if the inputs are invalid.
 func EncodedSize(width, height int) int {
 	if width <= 0 || height <= 0 {
 		return 0
@@ -26,6 +34,15 @@ func EncodedSize(width, height int) int {
 	return blocksX * blocksY * 8
 }
 
+// Encode compresses an RGBA8 image into ETC1 blocks.
+//
+// The source pixels must be in RGBA order with 4 bytes per pixel and row-major
+// layout. The returned slice contains 8-byte ETC1 blocks in row-major order.
+//
+// The alpha channel is ignored.
+//
+// If dst has enough capacity, it will be reused; otherwise a new slice is
+// allocated. On error, the returned slice is nil.
 func Encode(dst []byte, rgba []byte, width, height, stride int, opts Options) ([]byte, error) {
 	if width <= 0 || height <= 0 {
 		return nil, errors.New("etc1: width/height must be > 0")

@@ -5,6 +5,7 @@ package bc4
 // It's placed under internal/ because external callers should use the public
 // BC3/BC5 APIs.
 
+// Quality controls the endpoint search effort for CompressOptimized.
 type Quality uint8
 
 const (
@@ -17,7 +18,10 @@ const (
 )
 
 type OptimizeOptions struct {
-	Quality           Quality
+	// Quality selects the search preset.
+	Quality Quality
+	// UseBothBlockTypes controls whether both BC4 alpha block layouts are
+	// evaluated.
 	UseBothBlockTypes bool
 }
 
@@ -59,6 +63,9 @@ func init() {
 	}
 }
 
+// CompressFast writes a BC4 block using a fast min/max fit.
+//
+// dst must have length >= 8.
 func CompressFast(dst []byte, block *[16]uint8) {
 	minA := int(block[0])
 	maxA := minA
@@ -91,6 +98,9 @@ func CompressFast(dst []byte, block *[16]uint8) {
 	dst[7] = uint8(packed >> 40)
 }
 
+// CompressOptimized writes a BC4 block using a higher-quality endpoint search.
+//
+// dst must have length >= 8.
 func CompressOptimized(dst []byte, block *[16]uint8, opts OptimizeOptions) {
 	var valueIndex [256]int8
 	for i := range valueIndex {

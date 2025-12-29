@@ -2,6 +2,7 @@ package bc1
 
 import "math"
 
+// ColorQuad is an RGBA color stored as 4 uint8 components.
 type ColorQuad [4]uint8
 
 type colorQuad = ColorQuad

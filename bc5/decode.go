@@ -2,6 +2,16 @@ package bc5
 
 import "errors"
 
+// Decode decompresses BC5 blocks into RGBA8 pixels.
+//
+// The src slice must contain raw BC5 blocks in the same layout as produced by
+// Encode: 16-byte blocks in row-major order.
+//
+// The output pixels are RGBA8 in row-major order, with the given stride in
+// bytes. Only R and G are populated; B is set to 0 and A is set to 255.
+//
+// If dst has enough capacity, it will be reused; otherwise a new slice is
+// allocated. On error, the returned slice is nil.
 func Decode(dst []byte, src []byte, width, height, stride int, format Format) ([]byte, error) {
 	if width <= 0 || height <= 0 {
 		return nil, errors.New("bc5: width/height must be > 0")

@@ -5,13 +5,17 @@ import (
 	"errors"
 )
 
+// Format selects which ETC2 block format to encode.
 type Format uint8
 
 const (
+	// FormatRGB8 encodes ETC2 RGB8 blocks (8 bytes per 4×4 block).
 	FormatRGB8 Format = iota
+	// FormatRGBA8 encodes ETC2 RGBA8 blocks (EAC alpha + ETC2 RGB8, 16 bytes per 4×4 block).
 	FormatRGBA8
 )
 
+// Options controls ETC2 encoding.
 type Options struct {
 	// Format selects which ETC2 format to encode.
 	Format Format
@@ -22,6 +26,8 @@ type Options struct {
 
 const maxInt = int(^uint(0) >> 1)
 
+// EncodedSize returns the exact number of bytes produced by Encode for the
+// given dimensions and format, or 0 if the inputs are invalid or would overflow.
 func EncodedSize(width, height int, format Format) int {
 	if width <= 0 || height <= 0 {
 		return 0
@@ -36,6 +42,13 @@ func EncodedSize(width, height int, format Format) int {
 	return need
 }
 
+// Encode compresses an RGBA8 image into ETC2 blocks.
+//
+// The source pixels must be in RGBA order with 4 bytes per pixel and row-major
+// layout. The returned slice contains blocks in row-major order.
+//
+// If dst has enough capacity, it will be reused; otherwise a new slice is
+// allocated. On error, the returned slice is nil.
 func Encode(dst []byte, rgba []byte, width, height, stride int, opts Options) ([]byte, error) {
 	if width <= 0 || height <= 0 {
 		return nil, errors.New("etc2: width/height must be > 0")

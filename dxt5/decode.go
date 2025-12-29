@@ -5,6 +5,16 @@ import (
 	"errors"
 )
 
+// Decode decompresses BC3/DXT5 blocks into RGBA8 pixels.
+//
+// The src slice must contain raw BC3 blocks in the same layout as produced by
+// Encode: 16-byte blocks in row-major order.
+//
+// The output pixels are RGBA8 in row-major order, with the given stride in
+// bytes.
+//
+// If dst has enough capacity, it will be reused; otherwise a new slice is
+// allocated. On error, the returned slice is nil.
 func Decode(dst []byte, src []byte, width, height, stride int) ([]byte, error) {
 	if width <= 0 || height <= 0 {
 		return nil, errors.New("dxt5: width/height must be > 0")
